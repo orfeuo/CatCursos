@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAT Cursos - Capacitação Profissional</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Nova fonte: Montserrat, com Inter como fallback -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Montserrat', 'Inter', sans-serif; /* Prioriza Montserrat */
+            /* Gradiente animado no corpo com tons de verde */
+            background: linear-gradient(135deg, #009929, #007A20, #005C18, #003D10); /* Tons de verde */
+            background-size: 400% 400%;
+            animation: gradientAnimation 15s ease infinite;
+            /* Garante que o conteúdo fique acima do canvas */
+            position: relative;
+            z-index: 0;
+            overflow-x: hidden; /* Previne rolagem horizontal indesejada */
+        }
+        /* Estilos para o canvas de partículas no HEADER */
+        #headerParticlesCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1; /* Coloca o canvas atrás do conteúdo do header */
+            pointer-events: none;
+        }
+
+        /* Estilos para as animações de fade-in ao rolar */
+        .fade-in-section {
+            opacity: 0;
+            transform: translateY(40px) scale(0.9); /* Mais pronunciado initial state */
+            transition: opacity 1s ease-out, transform 1s ease-out; /* Duração aumentada */
+        }
+        .fade-in-section.is-visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Keyframes para animações de carregamento inicial do cabeçalho */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-40px) scale(0.9); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(40px) scale(0.9); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Classes para aplicar as animações com atrasos */
+        .animate-header-logo {
+            animation: fadeInDown 1s ease-out forwards;
+        }
+        .animate-header-subtitle {
+            animation: fadeInUp 1s ease-out 0.4s forwards;
+        }
+        .animate-header-button {
+            animation: fadeInUp 1s ease-out 0.6s forwards;
+        }
+        /* Apenas para elementos que devem começar invisíveis e animar */
+        .header-animated-element {
+            opacity: 0;
+        }
+
+        /* Keyframes para a animação de gradiente de fundo */
+        @keyframes gradientAnimation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Keyframes para a animação de pulsação dos ícones e texto de matrícula */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); } /* Pulsação mais suave */
+            100% { transform: scale(1); }
+        }
+        .animate-pulse-icon {
+            animation: pulse 2s infinite ease-in-out; /* Animação de pulsação suave e infinita */
+        }
+        .animate-enroll-now {
+            animation: pulse 1.5s infinite ease-in-out; /* Pulsação mais rápida para a matrícula */
+        }
+        /* Animação de pulsação para o novo botão EAD */
+        .animate-ead-button-pulse {
+            animation: pulse 1.8s infinite ease-in-out;
+        }
+
+        /* Keyframes para a animação de sombra dos botões */
+        @keyframes shadowPulse {
+            0% { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); }
+            50% { box-shadow: 0 8px 12px -2px rgba(0, 0, 0, 0.2), 0 4px 6px -2px rgba(0, 0, 0, 0.1); }
+            100% { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); }
+        }
+
+        /* Efeito de elevação e sombra para os cards de curso ao passar o mouse */
+        .course-card-hover-effect:hover {
+            transform: translateY(-8px) scale(1.02); /* Eleva e escala ligeiramente */
+            box-shadow: 0 25px 30px -5px rgba(0, 0, 0, 0.2), 0 15px 15px -5px rgba(0, 0, 0, 0.08); /* Sombra mais forte */
+        }
+        .course-card-hover-effect {
+            transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        /* Efeito de hover aprimorado para botões */
+        .button-hover-effect:hover {
+            animation: shadowPulse 1s ease-in-out infinite alternate; /* Subtle pulse on hover */
+        }
+        .button-hover-effect {
+            transition: all 0.3s ease-out; /* Smooth transition for other properties */
+            position: relative; /* Needed for ripple effect */
+            overflow: hidden; /* Hide ripple overflow */
+        }
+
+        /* Ripple effect for buttons */
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            transform: scale(0);
+            animation: ripple-animation 0.6s linear;
+            background-color: rgba(255, 255, 255, 0.7); /* White ripple */
+        }
+
+        @keyframes ripple-animation {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+
+        /* Keyframes para a animação de flutuação do texto */
+        @keyframes floatText {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); } /* Move para cima */
+            100% { transform: translateY(0px); }
+        }
+        .animate-float-text {
+            animation: floatText 3s ease-in-out infinite; /* Animação de flutuação suave e infinita */
+        }
+        /* Estilo para o container do vídeo responsivo */
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
+            height: 0;
+            overflow: hidden;
+            max-width: 100%;
+            background: #000;
+            border-radius: 0.5rem; /* rounded-lg */
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); /* shadow-lg */
+        }
+        .video-container iframe { /* Alterado de video para iframe */
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Estilo para a barra de progresso de rolagem */
+        #progressBar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 4px; /* Altura da barra */
+            background-color: #009929; /* Cor verde */
+            z-index: 1000; /* Garante que fique acima de outros elementos */
+            transition: width 0.1s ease-out; /* Suaviza a transição da largura */
+        }
+
+        /* Estilo para o botão Voltar ao Topo */
+        #scrollToTopBtn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #009929; /* Cor verde */
+            color: white;
+            padding: 12px;
+            border-radius: 9999px; /* rounded-full */
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); /* shadow-lg */
+            cursor: pointer;
+            opacity: 0; /* Começa invisível */
+            visibility: hidden; /* Garante que não seja interativo quando invisível */
+            transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #scrollToTopBtn.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        #scrollToTopBtn:hover {
+            background-color: #007A20; /* Tom de verde mais escuro no hover */
+            transform: translateY(-2px);
+        }
+        #scrollToTopBtn:active {
+            transform: translateY(0);
+        }
+        /* Efeito de hover aprimorado para ícones sociais */
+        .social-icon-hover-effect:hover {
+            transform: scale(1.25); /* Aumenta o tamanho em 25% */
+            color: #fff; /* Garante que a cor permaneça branca ou mude para destaque */
+            filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.8)); /* Adiciona um brilho */
+        }
+        .social-icon-hover-effect {
+            transition: transform 0.3s ease-out, color 0.3s ease-out, filter 0.3s ease-out;
+        }
+
+        /* Estilos para o canvas de partículas da seção EAD */
+        #eadParticlesCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1; /* Coloca o canvas atrás do conteúdo da seção */
+            pointer-events: none;
+        }
+
+        /* Estilo para o botão EAD mais criativo */
+        .ead-button-creative:hover {
+            transform: scale(1.15) translateY(-3px); /* Mais zoom e leve elevação */
+            box-shadow: 0 15px 25px -5px rgba(253, 224, 71, 0.4), 0 8px 10px -5px rgba(253, 224, 71, 0.2); /* Sombra amarela */
+        }
+        .ead-button-creative {
+            transition: transform 0.3s ease-out, box-shadow 0.3s ease-out;
+        }
+
+        /* Estilos para o canvas de partículas da seção Presencial */
+        #presencialParticlesCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1; /* Coloca o canvas atrás do conteúdo da seção */
+            pointer-events: none;
+        }
+
+        /* Estilo para o banner (header) mais criativo */
+        header {
+            background: linear-gradient(135deg, #00330E, #00661C, #009929, #00CC33, #33FF66); /* Tons de verde para o gradiente vibrante */
+            background-size: 400% 400%;
+            animation: vibrantGradient 20s ease infinite alternate; /* Nova animação mais longa e vibrante */
+        }
+
+        /* Keyframes para a nova animação de gradiente do header */
+        @keyframes vibrantGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Efeito de sombra para o título do banner */
+        .header-title-shadow {
+            text-shadow: 0 4px 8px rgba(0, 0, 0, 0.4), 0 0 15px rgba(255, 255, 255, 0.3); /* Sombra mais forte e brilho */
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <!-- Barra de progresso de rolagem -->
+    <div id="progressBar"></div>
+
+    <!-- O canvas #interactiveBackground foi removido daqui -->
+
+    <!-- Seção do Cabeçalho -->
+    <header class="text-white py-8 px-4 sm:px-6 lg:px-8 rounded-b-lg shadow-lg relative overflow-hidden">
+        <!-- Canvas para as partículas do HEADER -->
+        <canvas id="headerParticlesCanvas"></canvas>
+        <div class="max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between text-center md:text-left relative z-10">
+            <!-- Seção do Logo -->
+            <div class="logo mb-4 md:mb-0 header-animated-element animate-header-logo">
+                <a href="#">
+                    <!-- Aumentado o tamanho do logo para h-24 (96px) -->
+                    <img src="https://sistema.education1.com.br/personalizado/catcursos/imagens/logo.png" alt="Logo CAT Cursos" class="h-24 w-auto">
+                </a>
+            </div>
+            <!-- Conteúdo Principal do Cabeçalho -->
+            <div class="flex-grow text-center md:text-right">
+                <!-- Nome da empresa em maiúsculas com animação de flutuação e sombra -->
+                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold mb-2 animate-float-text header-title-shadow">CAT CURSOS</h1>
+                <p class="text-md sm:text-lg lg:text-xl mb-4 header-animated-element animate-header-subtitle">Capacitação Profissional de Verdade. Alcance seus objetivos de carreira!</p>
+                <!-- Botão de WhatsApp com cor verde mais destacada e efeito de clique -->
+                <a href="https://wa.me/5591988648079?text=Ol%C3%A1!%20Eu%20vim%20pelo%20site%20e%20gostaria%20de%20mais%20informa%C3%A7%C3%B5es%20sobre%20os%20cursos%20da%20CAT%20Cursos."
+                   target="_blank"
+                   class="inline-block bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded-full shadow-lg transform transition duration-300 hover:scale-105 active:scale-95 text-base header-animated-element animate-header-button button-hover-effect">
+                    Fale Conosco no WhatsApp
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Seção Sobre -->
+    <!-- Adicionada a classe 'fade-in-section' para a animação -->
+    <section class="py-12 px-4 sm:px-6 lg:px-8 fade-in-section">
+        <div class="max-w-4xl mx-auto bg-white p-8 rounded-lg shadow-md">
+            <h2 class="text-3xl font-bold text-gray-800 mb-6 text-center">Sobre a CAT Cursos</h2>
+            <p class="text-gray-700 leading-relaxed text-lg text-center mb-10">
+                Na CAT Cursos, nosso objetivo é transformar sua carreira. Oferecemos cursos profissionalizantes com conteúdo atualizado e instrutores experientes, preparando você para as exigências do mercado de trabalho. Invista em seu futuro com a gente!
+            </p>
+
+            <!-- Seção de Estatísticas Animadas -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center mb-12">
+                <div class="p-4 rounded-lg bg-green-50 hover:bg-green-100 transition duration-300 transform hover:scale-105 shadow-sm">
+                    <p class="text-5xl font-extrabold text-green-700 mb-2" data-target="20">0</p>
+                    <p class="text-lg font-semibold text-gray-700">Anos de Experiência</p>
+                </div>
+                <div class="p-4 rounded-lg bg-green-50 hover:bg-green-100 transition duration-300 transform hover:scale-105 shadow-sm">
+                    <p class="text-5xl font-extrabold text-green-700 mb-2" data-target="30456">0</p>
+                    <p class="text-lg font-semibold text-gray-700">Alunos Aprovados</p>
+                </div>
+                <div class="p-4 rounded-lg bg-green-50 hover:bg-green-100 transition duration-300 transform hover:scale-105 shadow-sm">
+                    <p class="text-5xl font-extrabold text-green-700 mb-2" data-target="35">0</p>
+                    <p class="text-lg font-semibold text-gray-700">Empresas Parceiras</p>
+                </div>
+            </div>
+
+            <!-- Seção de Vantagens/Recursos com Ícones -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 text-center">
+                <div class="p-6 bg-gray-50 rounded-lg shadow-sm hover:shadow-md transition duration-300 transform hover:scale-105 flex flex-col items-center">
+                    <!-- Ícone para Certificados Válidos -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-green-500 mb-3 animate-pulse-icon" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 0v12h8V7.414L10.586 4H6zM10 10a1 1 0 011 1v3a1 1 0 11-2 0v-3a1 1 0 011-1z" clip-rule="evenodd" />
+                    </svg>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2">Certificados Válidos</h3>
+                    <p class="text-gray-600">Reconhecimento em todo o território nacional para impulsionar sua carreira.</p>
+                </div>
+                <div class="p-6 bg-gray-50 rounded-lg shadow-sm hover:shadow-md transition duration-300 transform hover:scale-105 flex flex-col items-center">
+                    <!-- Ícone para Diferentes Modalidades -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-lime-500 mb-3 animate-pulse-icon" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M3 5a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V5zm2 0h10v8H5V5zm4 10a1 1 0 100 2h2a1 1 0 100-2H9z" clip-rule="evenodd" />
+                    </svg>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2">Diferentes Modalidades</h3>
+                    <p class="text-gray-600">Flexibilidade para se adaptar ao seu ritmo e estilo de aprendizado.</p>
+                </div>
+                <div class="p-6 bg-gray-50 rounded-lg shadow-sm hover:shadow-md transition duration-300 transform hover:scale-105 flex flex-col items-center">
+                    <!-- Ícone para Apoio Pedagógico -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-green-500 mb-3 animate-pulse-icon" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M10 2a6 6 0 00-6 6v3.586l1.707 1.707A1 1 0 006.707 14H13.293a1 1 0 00.707-.293l1.707-1.707V8a6 6 0 00-6-6zM10 18a3 3 0 110-6 3 3 0 010 6z" />
+                    </svg>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2">Apoio Pedagógico</h3>
+                    <p class="text-gray-600">Suporte especializado para garantir seu sucesso em cada etapa.</p>
+                </div>
+                <div class="p-6 bg-gray-50 rounded-lg shadow-sm hover:shadow-md transition duration-300 transform hover:scale-105 flex flex-col items-center">
+                    <!-- Ícone para Preço Acessível -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-red-500 mb-3 animate-pulse-icon" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z" clip-rule="evenodd" />
+                    </svg>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2">Preço Acessível</h3>
+                    <p class="text-gray-600">Educação de qualidade ao alcance de todos os orçamentos.</p>
+                </div>
+                <div class="p-6 bg-gray-50 rounded-lg shadow-sm hover:shadow-md transition duration-300 transform hover:scale-105 flex flex-col items-center">
+                    <!-- Ícone para Estrutura Adaptável -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-green-500 mb-3 animate-pulse-icon" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4V5h12v10zM9 7a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1zm4 0a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+                    </svg>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2">Estrutura Adaptável</h3>
+                    <p class="text-gray-600">Ambientes de aprendizado flexíveis para atender às suas necessidades.</p>
+                </div>
+                <!-- Novo Card: Professores Profissionais -->
+                <div class="p-6 bg-gray-50 rounded-lg shadow-sm hover:shadow-md transition duration-300 transform hover:scale-105 flex flex-col items-center">
+                    <!-- Ícone para Professores Profissionais (Exemplo: ícone de chapéu de formatura ou pessoa com livro) -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-lime-600 mb-3 animate-pulse-icon" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" />
+                    </svg>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2">Professores Profissionais</h3>
+                    <p class="text-gray-600">Instrutores altamente qualificados e com experiência de mercado para guiar seu aprendizado.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Seção de Cursos Presenciais -->
+    <section class="py-12 px-4 sm:px-6 lg:px-8 bg-gradient-to-r from-green-500 to-lime-600 text-white fade-in-section relative overflow-hidden rounded-lg shadow-xl">
+        <!-- Canvas para as partículas da seção Presencial -->
+        <canvas id="presencialParticlesCanvas"></canvas>
+        <div class="max-w-4xl mx-auto relative z-10 text-center">
+            <h2 class="text-4xl sm:text-5xl font-extrabold mb-4 animate-float-text">Prepare-se para o Sucesso: Cursos Presenciais!</h2>
+            <p class="text-lg sm:text-xl leading-relaxed mb-8 animate-enroll-now">
+                Matrículas disponíveis: Mês de Agosto!
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Card do Curso: Informática Básica e Avançada -->
+                <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300 fade-in-section group course-card-hover-effect">
+                    <!-- Imagem correspondente ao curso de Informática -->
+                    <img src="https://d335luupugsy2.cloudfront.net/images/landing_page/1804973/AdobeStock_310133631_Fundo.jpg" alt="" class="w-full h-48 object-cover rounded-md mb-4 transform transition-transform duration-300 group-hover:scale-105">
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-3">Informática Básica e Avançada</h3>
+                    <p class="text-gray-700 mb-4">
+                        Aprenda a dominar o computador, do básico ao avançado! Nosso curso cobre desde o uso do pacote Office (Word, Excel, PowerPoint) até ferramentas essenciais para o mercado de trabalho digital.
+                    </p>
+                    <p class="text-gray-600 font-semibold mb-4">Valor: [Preço a ser definido]</p>
+                    <a href="https://wa.me/5591988648079?text=Ol%C3%A1!%20Eu%20vim%20pelo%20site%20e%20gostaria%20de%20consultar%20sobre%20o%20curso%20de%20Inform%C3%A1tica."
+                       target="_blank"
+                       class="inline-block bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-5 rounded-full text-sm active:scale-95 button-hover-effect">
+                        Saiba Mais
+                    </a>
+                </div>
+
+                <!-- Card do Curso: Empilhadeira -->
+                <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300 fade-in-section group course-card-hover-effect">
+                    <!-- Imagem correspondente ao curso de Empilhadeira -->
+                    <img src="https://www.nacionaleducacao.com.br/upload/service/SMgFU3SbqLfsD1RivX0ymxh3d7A0I3q5fvNVxpi6.jpg" alt="" class="w-full h-48 object-cover rounded-md mb-4 transform transition-transform duration-300 group-hover:scale-105">
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-3">Curso de Empilhadeira</h3>
+                    <p class="text-gray-700 mb-4">
+                        Torne-se um operador de empilhadeira qualificado e certificado. O curso combina teoria e prática para garantir que você esteja preparado para operar o equipamento com segurança e eficiência.
+                    </p>
+                    <p class="text-gray-600 font-semibold mb-4">Valor: [Preço a ser definido]</p>
+                    <a href="https://wa.me/5591988648079?text=Ol%C3%A1!%20Eu%20vim%20pelo%20site%20e%20gostaria%20de%20consultar%20sobre%20o%20curso%20de%20Empilhadeira."
+                       target="_blank"
+                       class="inline-block bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-5 rounded-full text-sm active:scale-95 button-hover-effect">
+                        Saiba Mais
+                    </a>
+                </div>
+
+                <!-- Card do Curso: Almoxarifado -->
+                <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300 fade-in-section group course-card-hover-effect">
+                    <!-- Imagem correspondente ao curso de Almoxarifado -->
+                    <img src="https://revistanovafamilia.com.br/wp-content/uploads/2022/11/2-4.png" alt="" class="w-full h-48 object-cover rounded-md mb-4 transform transition-transform duration-300 group-hover:scale-105">
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-3">Curso de Almoxarifado</h3>
+                    <p class="text-gray-600">Capacite-se para gerenciar estoques e organizar a logística de materiais. Aprenda as melhores práticas de armazenamento, controle de inventário e movimentação de mercadorias.</p>
+                    <p class="text-600 font-semibold mb-4">Valor: [Preço a ser definido]</p>
+                    <a href="https://wa.me/5591988648079?text=Ol%C3%A1!%20Eu%20vim%20pelo%20site%20e%20gostaria%20de%20consultar%20sobre%20o%20curso%20de%20Almoxarifado."
+                       target="_blank"
+                       class="inline-block bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-5 rounded-full text-sm active:scale-95 button-hover-effect">
+                        Saiba Mais
+                    </a>
+                </div>
+
+                <!-- Novo Card do Curso: Eletricista Predial -->
+                <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300 fade-in-section group course-card-hover-effect">
+                    <!-- Imagem correspondente ao curso de Eletricista Predial -->
+                    <img src="https://i1.wp.com/www.servicoemdestaque.com.br/wp-content/uploads/2022/07/eletricista-predial.jpg?w=1313&ssl=1" alt="" class="w-full h-48 object-cover rounded-md mb-4 transform transition-transform duration-300 group-hover:scale-105">
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-3">Eletricista Predial</h3>
+                    <p class="text-gray-700 mb-4">
+                        **Domine as instalações elétricas e ilumine sua carreira!** Torne-se um eletricista predial qualificado e em alta demanda no mercado.
+                    </p>
+                    <p class="text-gray-600 font-semibold mb-4">Valor: [Preço a ser definido]</p>
+                    <a href="https://wa.me/5591988648079?text=Ol%C3%A1!%20Eu%C3%A2%C2%A0vim%20pelo%20site%20e%20gostaria%20de%20consultar%20sobre%20o%20curso%20de%20Eletricista%20Predial."
+                       target="_blank"
+                       class="inline-block bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-5 rounded-full text-sm active:scale-95 button-hover-effect">
+                        Saiba Mais
+                    </a>
+                </div>
+
+                <!-- Novo Card do Curso: Mecânico Montador -->
+                <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-xl transition-shadow duration-300 fade-in-section group course-card-hover-effect">
+                    <!-- Imagem correspondente ao curso de Mecânico Montador -->
+                    <img src="https://www.lojadomecanico.com.br/blog/wp-content/uploads/2024/04/o-que-faz-um-torneiro-mecanico-interna.jpg" alt="" class="w-full h-48 object-cover rounded-md mb-4 transform transition-transform duration-300 group-hover:scale-105">
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-3">Mecânico Montador</h3>
+                    <p class="text-gray-700 mb-4">
+                        **Conecte-se ao futuro da indústria!** Aprenda a montar e manter máquinas complexas e seja essencial em qualquer linha de produção.
+                    </p>
+                    <p class="text-gray-600 font-semibold mb-4">Valor: [Preço a ser definido]</p>
+                    <a href="https://wa.me/5591988648079?text=Ol%C3%A1!%20Eu%20vim%20pelo%20site%20e%20gostaria%20de%20consultar%20sobre%20o%20curso%20de%20Mec%C3%A2nico%20Montador."
+                       target="_blank"
+                       class="inline-block bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-5 rounded-full text-sm active:scale-95 button-hover-effect">
+                        Saiba Mais
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Separador e Seção de Cursos EAD -->
+    <section class="py-12 px-4 sm:px-6 lg:px-8 bg-green-700 text-white fade-in-section relative overflow-hidden rounded-t-lg shadow-lg">
+        <!-- Canvas para as partículas da seção EAD -->
+        <canvas id="eadParticlesCanvas"></canvas>
+        <div class="max-w-4xl mx-auto relative z-10 text-center">
+            <hr class="border-t-2 border-green-300 my-10"> <!-- Separador visual com cor ajustada -->
+            <h2 class="text-4xl sm:text-5xl font-extrabold mb-4 animate-float-text">Desbloqueie Seu Potencial com o EAD!</h2>
+            <p class="text-lg sm:text-xl leading-relaxed mb-8">
+                Sua jornada de aprendizado flexível e de alta qualidade começa agora. Prepare-se para o futuro com a CAT Cursos, onde o conhecimento está ao seu alcance!
+            </p>
+            <!-- Botão para Cursos EAD com animação e cor chamativa -->
+            <a href="https://www.catcursos.com.br/2/cursos/" target="_blank"
+               class="inline-block bg-lime-400 hover:bg-lime-500 text-gray-900 font-bold py-4 px-10 rounded-full shadow-lg transform transition duration-300 hover:scale-110 active:scale-95 animate-ead-button-pulse ead-button-creative text-xl button-hover-effect">
+                Decole com o EAD!
+            </a>
+        </div>
+    </section>
+
+    <!-- Seção de Chamada para Ação (antes do rodapé) -->
+    <section class="bg-green-700 text-white py-10 px-4 sm:px-6 lg:px-8 text-center rounded-t-lg shadow-lg fade-in-section">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-3xl font-bold mb-4">Pronto para Alavancar sua Carreira?</h2>
+            <p class="text-lg mb-6">Entre em contato conosco e descubra o curso ideal para você!</p>
+            <!-- Botão de WhatsApp com cor verde mais destacada e efeito de clique -->
+            <a href="https://wa.me/5591988648079?text=Ol%C3%A1!%20Eu%20vim%20pelo%20site%20e%20gostaria%20de%20saber%20mais%20sobre%20os%20cursos%20da%20CAT%20Cursos."
+               target="_blank"
+               class="inline-block bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transform transition duration-300 hover:scale-105 active:scale-95 button-hover-effect">
+                Fale com a CAT Cursos no WhatsApp
+            </a>
+        </div>
+    </section>
+
+    <!-- Seção do Rodapé -->
+    <footer class="bg-gray-800 text-white py-8 px-4 sm:px-6 lg:px-8 text-center">
+        <div class="max-w-4xl mx-auto">
+            <p class="mb-4">&copy; 2025 CAT Cursos. Todos os direitos reservados.</p>
+            <p class="mb-2">WhatsApp: (91) 98864-8079</p>
+            <p class="mb-4">Email: <a href="mailto:corporativo@catcursos.com.br" class="text-green-300 hover:underline">corporativo@catcursos.com.br</a></p>
+            <div class="flex flex-col items-center justify-center space-y-4 mt-4 md:flex-row md:space-y-0 md:space-x-4">
+                <!-- Texto indicando a localização do polo -->
+                <p class="text-gray-300 text-sm">Encontre o Polo CAT Cursos aqui:</p>
+                <!-- Botão de Localização -->
+                <a href="https://www.google.com.br/maps/search/?api=1&query=CAT%20-%20Cursos%20de%20Aprimoramento%20do%20Trabalhador,Av.+Felix+Clemente+Malcher,+qd.+37,+lt.+20,+Barcarena,+PA,+68445-000"
+                   target="_blank"
+                   class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded-full shadow-lg transform transition duration-300 hover:scale-105 active:scale-95 animate-pulse-icon flex items-center justify-content-center space-x-2">
+                    <!-- Ícone de localização (SVG) -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd" />
+                    </svg>
+                    <span>Ver no Mapa</span>
+                </a>
+                <!-- Ícones de redes sociais com novo efeito de hover -->
+                <a href="#" class="text-gray-400 hover:text-white transition-colors duration-300 animate-pulse-icon social-icon-hover-effect">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M12.315 2.423A6.005 6.005 0 0010.5 2h-4.5A4.5 4.5 0 001 6.5v9A4.5 4.5 0 005.5 20h9A4.5 4.5 0 0019 15.5v-4.5a6.005 6.005 0 00-1.423-3.815A6.005 6.005 0 0012.315 2.423zm-1.04 1.848a4.5 4.5 0 014.5 4.5v.75a.75.75 0 001.5 0V8.75a6 6 0 00-6-6h-.75a.75.75 0 000 1.5h.75zM12 9a3 3 0 100 6 3 3 0 000-6zm0 1.5a1.5 1.5 0 110 3 1.5 1.5 0 010-3z" clip-rule="evenodd" />
+                    </svg>
+                </a>
+                <a href="#" class="text-gray-400 hover:text-white transition-colors duration-300 animate-pulse-icon social-icon-hover-effect">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.776-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33V22H12c5.523 0 10-4.477 10-10z" clip-rule="evenodd" />
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Botão Voltar ao Topo -->
+    <button id="scrollToTopBtn">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+        </svg>
+    </button>
+
+    <script>
+        // Script para animação de fade-in ao rolar
+        const fadeSections = document.querySelectorAll('.fade-in-section');
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1
+        };
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+        fadeSections.forEach(section => {
+            observer.observe(section);
+        });
+
+        // Classe para criar uma partícula individual
+        class Particle {
+            constructor(x, y, radius, color, dx, dy, canvasWidth, canvasHeight) {
+                this.x = x;
+                this.y = y;
+                this.radius = radius;
+                this.color = color;
+                this.dx = dx; // Velocidade no eixo X
+                this.dy = dy; // Velocidade no eixo Y
+                this.canvasWidth = canvasWidth;
+                this.canvasHeight = canvasHeight;
+            }
+
+            // Desenha a partícula no canvas
+            draw(ctx) {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2, false);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+            }
+
+            // Atualiza a posição da partícula e a redesenha
+            update(ctx, mouse) {
+                // Inverte a direção se a partícula atingir as bordas
+                if (this.x + this.radius > this.canvasWidth || this.x - this.radius < 0) {
+                    this.dx = -this.dx;
+                }
+                if (this.y + this.radius > this.canvasHeight || this.y - this.radius < 0) {
+                    this.dy = -this.dy;
+                }
+                this.x += this.dx;
+                this.y += this.dy;
+
+                // Repulsão do mouse
+                if (mouse.x && mouse.y) {
+                    const distanceToMouse = Math.sqrt(Math.pow(this.x - mouse.x, 2) + Math.pow(this.y - mouse.y, 2));
+                    const repulsionRadius = 70; // Raio de repulsão
+                    const repulsionForce = 0.8; // Força de repulsão
+
+                    if (distanceToMouse < repulsionRadius) {
+                        const angle = Math.atan2(this.y - mouse.y, this.x - mouse.x);
+                        this.dx += Math.cos(angle) * repulsionForce * (1 - distanceToMouse / repulsionRadius);
+                        this.dy += Math.sin(angle) * repulsionForce * (1 - distanceToMouse / repulsionRadius);
+                    }
+                }
+
+                this.draw(ctx);
+            }
+        }
+
+        // Função para gerenciar o sistema de partículas para um canvas específico
+        function setupParticleSystem(canvasId, particleColors, particleCount, maxRadius, minRadius, connectParticles = false) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return; // Garante que o canvas existe
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            const mouse = { x: null, y: null }; // Objeto para armazenar a posição do mouse
+
+            // Event listener para a posição do mouse
+            canvas.addEventListener('mousemove', (event) => {
+                const rect = canvas.getBoundingClientRect();
+                mouse.x = event.clientX - rect.left;
+                mouse.y = event.clientY - rect.top;
+            });
+
+            canvas.addEventListener('mouseleave', () => {
+                mouse.x = null;
+                mouse.y = null;
+            });
+
+
+            function resizeCanvas() {
+                canvas.width = canvas.offsetWidth; // Usa offsetWidth/Height para pegar o tamanho renderizado
+                canvas.height = canvas.offsetHeight;
+                initParticles(); // Reinicializa as partículas ao redimensionar
+            }
+
+            function initParticles() {
+                particles = [];
+                for (let i = 0; i < particleCount; i++) {
+                    const radius = Math.random() * (maxRadius - minRadius) + minRadius;
+                    const x = Math.random() * (canvas.width - radius * 2) + radius;
+                    const y = Math.random() * (canvas.height - radius * 2) + radius;
+                    const color = particleColors[Math.floor(Math.random() * particleColors.length)];
+                    const dx = (Math.random() - 0.5) * 1; // Movimento ligeiramente mais rápido
+                    const dy = (Math.random() - 0.5) * 1; // Movimento ligeiramente mais rápido
+                    particles.push(new Particle(x, y, radius, color, dx, dy, canvas.width, canvas.height));
+                }
+            }
+
+            function animateParticles() {
+                requestAnimationFrame(animateParticles);
+                ctx.clearRect(0, 0, canvas.width, canvas.height); // Limpa o canvas a cada frame
+                particles.forEach(particle => {
+                    particle.update(ctx, mouse); // Passa o objeto mouse para a atualização da partícula
+                });
+
+                // Desenha linhas entre partículas próximas se connectParticles for true
+                if (connectParticles) {
+                    for (let i = 0; i < particles.length; i++) {
+                        for (let j = i; j < particles.length; j++) {
+                            const p1 = particles[i];
+                            const p2 = particles[j];
+                            const distance = Math.sqrt(Math.pow(p1.x - p2.x, 2) + Math.pow(p1.y - p2.y, 2));
+
+                            if (distance < 120) { // Conecta partículas dentro de 120px (aumentado)
+                                ctx.beginPath();
+                                ctx.moveTo(p1.x, p1.y);
+                                ctx.lineTo(p2.x, p2.y);
+                                // A cor da linha é baseada na cor da primeira partícula e esmaece com a distância
+                                const opacity = Math.max(0, 0.7 - (distance / 120)); // Opacidade da linha
+                                const lineColor = p1.color.replace('rgba', 'hsla').replace(')', `, ${opacity})`);
+                                ctx.strokeStyle = lineColor;
+                                ctx.lineWidth = 0.5; // Linhas mais finas
+                                ctx.stroke();
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Inicia o sistema de partículas
+            window.addEventListener('load', () => {
+                resizeCanvas();
+                animateParticles();
+            });
+            window.addEventListener('resize', resizeCanvas); // Redimensiona ao mudar o tamanho da janela
+        }
+
+        // Configurações para as partículas do HEADER (mais densas e talvez um pouco maiores)
+        const headerParticleColors = [
+            'rgba(255, 223, 0, 0.9)', // Golden yellow
+            'rgba(255, 215, 0, 0.8)', // Gold
+            'rgba(255, 190, 0, 0.7)'  // Darker gold
+        ];
+        setupParticleSystem('headerParticlesCanvas', headerParticleColors, 150, 6, 3); // Increased count
+
+        // Configurações para as partículas da seção EAD
+        const eadParticleColors = [
+            'rgba(255, 255, 255, 0.7)', // Branco com opacidade
+            'rgba(255, 255, 255, 0.6)', // Branco com opacidade um pouco menor
+            'rgba(255, 255, 255, 0.5)'  // Branco com opacidade ainda menor
+        ];
+        setupParticleSystem('eadParticlesCanvas', eadParticleColors, 200, 4, 2); // Increased count
+
+        // Configurações para as partículas da seção Presencial (novas)
+        const presencialParticleColors = [
+            'rgba(153, 255, 179, 0.7)', // Verde claro para Presencial
+            'rgba(102, 255, 153, 0.6)', // Verde médio para Presencial
+            'rgba(51, 255, 128, 0.5)'  // Verde escuro para Presencial
+        ];
+        setupParticleSystem('presencialParticlesCanvas', presencialParticleColors, 200, 4, 2); // Increased count
+
+
+        // Script para animação de contagem das estatísticas
+        function animateCount(element, start, end, duration) {
+            let startTime = null;
+            const step = (currentTime) => {
+                if (!startTime) startTime = currentTime;
+                const progress = Math.min((currentTime - startTime) / duration, 1);
+                const value = Math.floor(progress * (end - start) + start);
+                element.textContent = value.toLocaleString('pt-BR'); // Formata número com separador de milhares
+                if (progress < 1) {
+                    requestAnimationFrame(step);
+                } else {
+                    element.textContent = end.toLocaleString('pt-BR'); // Garante que o valor final seja preciso
+                }
+            };
+            requestAnimationFrame(step);
+        }
+
+        // Observa elementos para a animação de contagem
+        const statsElements = document.querySelectorAll('.text-5xl[data-target]');
+        const statsObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const element = entry.target;
+                    const target = parseInt(element.getAttribute('data-target'));
+                    animateCount(element, 0, target, 2000); // 2 segundos de duração
+                    observer.unobserve(element); // Para de observar depois de animar
+                }
+                });
+        }, { threshold: 0.5 }); // Aciona quando 50% do elemento está visível
+
+        statsElements.forEach(el => {
+            statsObserver.observe(el);
+        });
+
+        // Script para a barra de progresso de rolagem
+        const progressBar = document.getElementById('progressBar');
+        window.addEventListener('scroll', () => {
+            const totalHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrollProgress = (window.scrollY / totalHeight) * 100;
+            progressBar.style.width = scrollProgress + '%';
+        });
+
+        // Script para o botão Voltar ao Topo
+        const scrollToTopBtn = document.getElementById('scrollToTopBtn');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 200) { // Mostra o botão após rolar 200px
+                scrollToTopBtn.classList.add('show');
+            } else {
+                scrollToTopBtn.classList.remove('show');
+            }
+        });
+
+        scrollToTopBtn.addEventListener('click', () => {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth' // Rolagem suave
+            });
+        });
+
+        // Ripple effect for buttons
+        document.querySelectorAll('.button-hover-effect').forEach(button => {
+            button.addEventListener('click', function(e) {
+                const rect = this.getBoundingClientRect();
+                const size = Math.max(rect.width, rect.height);
+                const x = e.clientX - rect.left - size / 2;
+                const y = e.clientY - rect.top - size / 2;
+
+                const ripple = document.createElement('span');
+                ripple.classList.add('ripple');
+                ripple.style.width = ripple.style.height = `${size}px`;
+                ripple.style.left = `${x}px`;
+                ripple.style.top = `${y}px`;
+
+                this.appendChild(ripple);
+
+                ripple.addEventListener('animationend', () => {
+                    ripple.remove();
+                });
+            });
+        });
+    </script>
+</body>
+</html>
